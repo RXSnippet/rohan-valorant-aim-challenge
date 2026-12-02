@@ -78,24 +78,16 @@
         const res = await fetch(`${FIREBASE_DB_URL}/accounts.json`);
         if (!res.ok) return this.getAllAccounts();
         const data = await res.json();
-        if (!data || typeof data !== 'object') return this.getAllAccounts();
-
-        const local = this.getAllAccounts();
-        const merged = { ...local };
-        for (const entry of Object.values(data)) {
-          if (!entry || !entry.email) continue;
-          const k = entry.email.trim().toLowerCase();
-          const prev = merged[k];
-          if (
-            !prev ||
-            entry.bestKills > prev.bestKills ||
-            (entry.bestKills === prev.bestKills && entry.bestAccuracy >= prev.bestAccuracy)
-          ) {
-            merged[k] = entry;
+        const cloudAccounts = {};
+        if (data && typeof data === 'object') {
+          for (const entry of Object.values(data)) {
+            if (!entry || !entry.email) continue;
+            const k = entry.email.trim().toLowerCase();
+            cloudAccounts[k] = entry;
           }
         }
-        this.saveAllAccounts(merged);
-        return merged;
+        this.saveAllAccounts(cloudAccounts);
+        return cloudAccounts;
       } catch {
         return this.getAllAccounts();
       }
@@ -288,6 +280,7 @@
 
     leaderboardBody: document.getElementById('leaderboard-body'),
     leaderboardEmpty: document.getElementById('leaderboard-empty'),
+    btnRefreshLb: document.getElementById('btn-refresh-lb'),
     btnPlayFromLb: document.getElementById('btn-play-from-lb'),
 
     resultModal: document.getElementById('result-modal'),
@@ -772,6 +765,17 @@
   els.tabLeaderboard.addEventListener('click', () => {
     if (game.state === 'idle') switchTab('leaderboard');
   });
+
+  if (els.btnRefreshLb) {
+    els.btnRefreshLb.addEventListener('click', async () => {
+      els.btnRefreshLb.disabled = true;
+      els.btnRefreshLb.textContent = 'SYNCING...';
+      await StorageService.syncFromCloud();
+      renderLeaderboard();
+      els.btnRefreshLb.textContent = 'REFRESH';
+      els.btnRefreshLb.disabled = false;
+    });
+  }
 
   els.btnPlayFromLb.addEventListener('click', () => switchTab('play'));
 
