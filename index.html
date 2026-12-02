@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ROHAN'S VALORANT AIM CHALLENGE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <!-- 1. MIDNIGHT LOCK SCREEN -->
+  <section id="lock-screen" class="screen active" aria-live="polite">
+    <div class="lock-card val-panel">
+      <div class="classified-pill">
+        <span class="pulse-dot"></span>
+        PROTOCOL // MIDNIGHT DROP
+      </div>
+      <div class="lock-emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="64" height="64">
+          <polygon points="32,4 58,18 58,46 32,60 6,46 6,18" fill="none" stroke="#FF4655" stroke-width="2.5" />
+          <path d="M22 28V22a10 10 0 0 1 20 0v6" fill="none" stroke="#ECE8E1" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="18" y="28" width="28" height="20" rx="2" fill="#FF4655" fill-opacity="0.18" stroke="#ECE8E1" stroke-width="2"/>
+          <circle cx="32" cy="38" r="3" fill="#FF4655"/>
+        </svg>
+      </div>
+      <p class="dedication-tag">DEDICATED TO AGENT <span>ROHAN</span></p>
+      <h1 class="hero-title">MISSION CLASSIFIED</h1>
+      <p class="lock-subtitle">UNLOCKS AT <strong>12:00 AM</strong> TONIGHT</p>
+
+      <div class="countdown-box" role="timer" aria-label="Time until unlock">
+        <div class="time-unit">
+          <span id="cd-hours" class="time-val">00</span>
+          <span class="time-lbl">HRS</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-unit">
+          <span id="cd-mins" class="time-val">00</span>
+          <span class="time-lbl">MIN</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-unit">
+          <span id="cd-secs" class="time-val">00</span>
+          <span class="time-lbl">SEC</span>
+        </div>
+      </div>
+
+      <p class="lock-note">Stay on this page — the challenge unlocks automatically at 00:00:00.</p>
+    </div>
+  </section>
+
+  <!-- 1B. HAPPY BIRTHDAY SURPRISE MODAL (ON UNLOCK) -->
+  <div id="birthday-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bday-title">
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+    <div class="modal-card val-panel bday-card">
+      <div class="pb-badge bday-pill">🎂 MIDNIGHT SURPRISE // LEVEL UP</div>
+      <div class="bday-emoji" aria-hidden="true">🎉🎯🎂</div>
+      <h2 id="bday-title" class="bday-title">HAPPY BIRTHDAY, <span>ROHAN</span>!</h2>
+      <p class="bday-msg">
+        Clock just hit <strong>12:00 AM</strong> — your birthday mission is live! Lock in your aim, hit Radiant, and claim #1 on the leaderboard.
+      </p>
+      <button id="btn-claim-bday" class="val-btn val-btn-primary val-btn-full" type="button">
+        LET'S FRAG — ENTER RANGE
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. MAIN APP SHELL (UNLOCKED) -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Top Tactical Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-accent"></span>
+        <div>
+          <div class="brand-sub">VALORANT // 30S AIM PROTOCOL</div>
+          <div class="brand-title">ROHAN'S AIM CHALLENGE</div>
+        </div>
+      </div>
+
+      <div id="user-pill" class="user-pill hidden">
+        <div class="user-info">
+          <span id="header-player-name" class="player-name">Agent</span>
+          <span id="header-player-best" class="player-best">BEST: 0 KILLS</span>
+        </div>
+        <button id="btn-sound-toggle" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-switch-account" class="val-btn val-btn-ghost val-btn-sm" type="button">SWITCH</button>
+      </div>
+    </header>
+
+    <!-- 2A. ACCOUNT LOGIN / CREATE VIEW -->
+    <section id="auth-view" class="view">
+      <div class="auth-card val-panel">
+        <div class="section-tag">AGENT REGISTRATION</div>
+        <h2 class="section-title">LINK YOUR ACCOUNT</h2>
+        <p class="section-desc">
+          Sign in with your email to save your personal best, rank badge, and appear on the local leaderboard.
+        </p>
+
+        <form id="auth-form" class="auth-form" novalidate>
+          <div class="field-group">
+            <label for="input-email">EMAIL ADDRESS</label>
+            <input id="input-email" type="email" placeholder="rohan@example.com" required autocomplete="email" />
+          </div>
+          <div class="field-group">
+            <label for="input-name">IN-GAME NAME / RIOT ID</label>
+            <input id="input-name" type="text" placeholder="Rohan#0001" maxlength="24" required />
+          </div>
+          <p id="auth-error" class="form-error hidden"></p>
+          <button type="submit" class="val-btn val-btn-primary val-btn-full">
+            ENTER RANGE
+          </button>
+        </form>
+
+        <div class="rank-preview-strip">
+          <span>RANKS:</span>
+          <span class="r-iron">IRON</span>
+          <span class="r-bronze">BRONZE</span>
+          <span class="r-gold">GOLD</span>
+          <span class="r-diamond">DIAMOND</span>
+          <span class="r-ascendant">ASCENDANT</span>
+          <span class="r-immortal">IMMORTAL</span>
+          <span class="r-radiant">RADIANT</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2B. LOBBY / PLAY / LEADERBOARD VIEW -->
+    <section id="hub-view" class="view hidden">
+      <nav class="hub-tabs" role="tablist">
+        <button id="tab-play" class="tab-btn active" type="button" role="tab" aria-selected="true">AIM ARENA</button>
+        <button id="tab-leaderboard" class="tab-btn" type="button" role="tab" aria-selected="false">LEADERBOARD</button>
+      </nav>
+
+      <!-- PLAY PANEL -->
+      <div id="panel-play" class="panel active">
+        <!-- Live Match HUD -->
+        <div class="hud-bar">
+          <div class="hud-stat">
+            <span class="hud-label">TIME</span>
+            <span id="hud-time" class="hud-value accent">30.0s</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">KILLS</span>
+            <span id="hud-kills" class="hud-value">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">ACCURACY</span>
+            <span id="hud-accuracy" class="hud-value">100%</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">RANK PACE</span>
+            <span id="hud-rank" class="hud-value">IRON</span>
+          </div>
+        </div>
+
+        <!-- Tactical Aim Arena -->
+        <div id="arena" class="arena">
+          <div class="arena-crosshair-deco" aria-hidden="true"></div>
+
+          <!-- Pre-match Start Overlay -->
+          <div id="arena-start-overlay" class="arena-overlay">
+            <div class="overlay-badge">30 SECOND FLICK CHALLENGE</div>
+            <h3>READY, <span id="start-agent-name">AGENT</span>?</h3>
+            <p>Tap or click enemy agent heads as fast as possible within 30 seconds.</p>
+            <button id="btn-start-match" class="val-btn val-btn-primary" type="button">
+              START CHALLENGE
+            </button>
+          </div>
+
+          <!-- 3-2-1 Countdown Overlay -->
+          <div id="arena-countdown-overlay" class="arena-overlay hidden">
+            <div class="countdown-status">MATCH FOUND // ROUND START</div>
+            <div id="round-countdown-num" class="countdown-big">3</div>
+          </div>
+
+          <!-- Enemy Target (dynamically positioned) -->
+          <button id="enemy-target" class="enemy-target hidden" type="button" aria-label="Enemy Target">
+            <svg viewBox="0 0 80 80" class="enemy-svg" aria-hidden="true">
+              <!-- Outer Hitbox Ring -->
+              <circle cx="40" cy="40" r="36" fill="rgba(255, 70, 85, 0.14)" stroke="#FF4655" stroke-width="2" stroke-dasharray="6 4"/>
+              <!-- Tactical Agent Hood / Head -->
+              <path d="M40 12 C24 12 16 24 16 39 C16 53 25 65 40 67 C55 65 64 53 64 39 C64 24 56 12 40 12 Z" fill="#1F2B38" stroke="#ECE8E1" stroke-width="2.2"/>
+              <!-- Hair / Crest -->
+              <path d="M23 26 L32 14 L41 20 L50 13 L58 26 Q40 20 23 26 Z" fill="#FF4655"/>
+              <!-- Tactical Visor / Eyes -->
+              <path d="M23 36 L36 39 L34 44 L23 41 Z" fill="#00F5D4"/>
+              <path d="M57 36 L44 39 L46 44 L57 41 Z" fill="#00F5D4"/>
+              <!-- Face Mask -->
+              <path d="M24 48 L40 54 L56 48 L52 61 L40 65 L28 61 Z" fill="#0F1923" stroke="#FF4655" stroke-width="1.5"/>
+              <!-- Center Headshot Dot -->
+              <circle cx="40" cy="40" r="2.5" fill="#FF4655"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- LEADERBOARD PANEL -->
+      <div id="panel-leaderboard" class="panel hidden">
+        <div class="leaderboard-card val-panel">
+          <div class="lb-header">
+            <div>
+              <div class="section-tag">LOCAL DEVICE STANDINGS</div>
+              <h2 class="section-title">LEADERBOARD</h2>
+            </div>
+            <button id="btn-play-from-lb" class="val-btn val-btn-primary val-btn-sm" type="button">PLAY NOW</button>
+          </div>
+
+          <div class="lb-table-wrap">
+            <table class="lb-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>PLAYER</th>
+                  <th>EMAIL</th>
+                  <th>KILLS</th>
+                  <th>ACC</th>
+                  <th>RANK</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+          <p id="leaderboard-empty" class="lb-empty hidden">No matches recorded yet. Play a round to set the first score!</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 3. POST-MATCH RESULT MODAL -->
+  <div id="result-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="result-rank-title">
+    <div class="modal-card val-panel">
+      <div id="pb-badge" class="pb-badge hidden">★ NEW PERSONAL BEST! ★</div>
+      <div class="section-tag">MATCH COMPLETE</div>
+
+      <div id="result-rank-badge" class="result-rank-badge"></div>
+      <h2 id="result-rank-title" class="result-rank-title">RADIANT</h2>
+
+      <div class="result-stats-grid">
+        <div class="res-stat">
+          <span class="res-lbl">TOTAL KILLS</span>
+          <span id="res-kills" class="res-val">0</span>
+        </div>
+        <div class="res-stat">
+          <span class="res-lbl">ACCURACY</span>
+          <span id="res-acc" class="res-val">0%</span>
+        </div>
+        <div class="res-stat">
+          <span class="res-lbl">AVG REACTION</span>
+          <span id="res-reaction" class="res-val">0ms</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-play-again" class="val-btn val-btn-primary" type="button">PLAY AGAIN</button>
+        <button id="btn-view-lb" class="val-btn val-btn-ghost" type="button">VIEW LEADERBOARD</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
