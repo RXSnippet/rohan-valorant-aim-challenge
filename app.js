@@ -9,8 +9,8 @@
   const MATCH_DURATION_MS = 30000;
   const TARGET_LIFETIME_MS = 1350;
   const FIREBASE_DB_URL = 'https://rohan-aim-challenge-default-rtdb.firebaseio.com';
-  const STORAGE_ACCOUNTS_KEY = 'rohan_val_aim_accounts_v1';
-  const STORAGE_SESSION_KEY = 'rohan_val_aim_active_email_v1';
+  const STORAGE_ACCOUNTS_KEY = 'rohan_val_aim_accounts_v2';
+  const STORAGE_SESSION_KEY = 'rohan_val_aim_active_email_v2';
 
   const RANK_TIERS = [
     { id: 'radiant', name: 'RADIANT', minKills: 72, color: '#FFF5B8', glow: 'rgba(255, 245, 184, 0.55)' },
