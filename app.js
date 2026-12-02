@@ -7,6 +7,7 @@
   // Unlocks at 12:00 AM (Midnight) on 2026-12-03 IST (+05:30)
   const UNLOCK_TIMESTAMP = new Date('2026-12-03T00:00:00+05:30').getTime();
   const MATCH_DURATION_MS = 30000;
+  const FIREBASE_DB_URL = 'https://rohan-aim-challenge-default-rtdb.firebaseio.com';
   const STORAGE_ACCOUNTS_KEY = 'rohan_val_aim_accounts_v1';
   const STORAGE_SESSION_KEY = 'rohan_val_aim_active_email_v1';
 
@@ -66,6 +67,53 @@
       }
     },
 
+    emailToDbKey(email) {
+      return email.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+    },
+
+    async syncFromCloud() {
+      if (!FIREBASE_DB_URL) return this.getAllAccounts();
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/accounts.json`);
+        if (!res.ok) return this.getAllAccounts();
+        const data = await res.json();
+        if (!data || typeof data !== 'object') return this.getAllAccounts();
+
+        const local = this.getAllAccounts();
+        const merged = { ...local };
+        for (const entry of Object.values(data)) {
+          if (!entry || !entry.email) continue;
+          const k = entry.email.trim().toLowerCase();
+          const prev = merged[k];
+          if (
+            !prev ||
+            entry.bestKills > prev.bestKills ||
+            (entry.bestKills === prev.bestKills && entry.bestAccuracy >= prev.bestAccuracy)
+          ) {
+            merged[k] = entry;
+          }
+        }
+        this.saveAllAccounts(merged);
+        return merged;
+      } catch {
+        return this.getAllAccounts();
+      }
+    },
+
+    async pushAccountToCloud(account) {
+      if (!FIREBASE_DB_URL || !account || !account.email) return;
+      try {
+        const dbKey = this.emailToDbKey(account.email);
+        await fetch(`${FIREBASE_DB_URL}/accounts/${dbKey}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(account)
+        });
+      } catch {
+        // Offline / transient network error; localStorage still preserves the score
+      }
+    },
+
     upsertAccount(email, playerName) {
       const key = email.trim().toLowerCase();
       const accounts = this.getAllAccounts();
@@ -85,6 +133,7 @@
       }
       this.saveAllAccounts(accounts);
       this.setActiveEmail(key);
+      this.pushAccountToCloud(accounts[key]);
       return accounts[key];
     },
 
@@ -117,6 +166,7 @@
       acc.lastPlayed = new Date().toISOString();
       accounts[key] = acc;
       this.saveAllAccounts(accounts);
+      this.pushAccountToCloud(acc);
       return { isNewBest, account: acc };
     },
 
@@ -374,6 +424,16 @@
     } else {
       showAuthView();
     }
+    StorageService.syncFromCloud().then(() => {
+      if (currentAccount) {
+        const refreshed = StorageService.getAccount(currentAccount.email);
+        if (refreshed) {
+          currentAccount = refreshed;
+          els.headerPlayerBest.textContent = `BEST: ${refreshed.bestKills} KILLS (${refreshed.bestRank})`;
+        }
+      }
+      renderLeaderboard();
+    });
   }
 
   function showAuthView() {
@@ -408,6 +468,7 @@
 
     if (!isPlay) {
       renderLeaderboard();
+      StorageService.syncFromCloud().then(() => renderLeaderboard());
     }
   }
 
