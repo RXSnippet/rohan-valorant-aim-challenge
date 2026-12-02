@@ -7,13 +7,14 @@
   // Unlocks at 12:00 AM (Midnight) on 2026-12-03 IST (+05:30)
   const UNLOCK_TIMESTAMP = new Date('2026-12-03T00:00:00+05:30').getTime();
   const MATCH_DURATION_MS = 30000;
+  const TARGET_LIFETIME_MS = 1350;
   const FIREBASE_DB_URL = 'https://rohan-aim-challenge-default-rtdb.firebaseio.com';
   const STORAGE_ACCOUNTS_KEY = 'rohan_val_aim_accounts_v1';
   const STORAGE_SESSION_KEY = 'rohan_val_aim_active_email_v1';
 
   const RANK_TIERS = [
-    { id: 'radiant', name: 'RADIANT', minKills: 65, color: '#FFF5B8', glow: 'rgba(255, 245, 184, 0.55)' },
-    { id: 'immortal', name: 'IMMORTAL', minKills: 55, color: '#FF4655', glow: 'rgba(255, 70, 85, 0.5)' },
+    { id: 'radiant', name: 'RADIANT', minKills: 72, color: '#FFF5B8', glow: 'rgba(255, 245, 184, 0.55)' },
+    { id: 'immortal', name: 'IMMORTAL', minKills: 60, color: '#FF4655', glow: 'rgba(255, 70, 85, 0.5)' },
     { id: 'ascendant', name: 'ASCENDANT', minKills: 45, color: '#2CE69B', glow: 'rgba(44, 230, 155, 0.45)' },
     { id: 'diamond', name: 'DIAMOND', minKills: 35, color: '#B873FF', glow: 'rgba(184, 115, 255, 0.45)' },
     { id: 'gold', name: 'GOLD', minKills: 25, color: '#F5C542', glow: 'rgba(245, 197, 66, 0.45)' },
@@ -519,6 +520,7 @@
   const game = {
     state: 'idle', // 'idle' | 'countdown' | 'playing'
     kills: 0,
+    hits: 0,
     shots: 0,
     matchStartTime: 0,
     lastSpawnTime: 0,
@@ -532,6 +534,7 @@
     SoundFX.ensureContext();
     game.state = 'countdown';
     game.kills = 0;
+    game.hits = 0;
     game.shots = 0;
     game.reactionTimes = [];
     game.lastTargetPos = null;
@@ -569,6 +572,10 @@
     const elapsed = now - game.matchStartTime;
     const remaining = Math.max(0, MATCH_DURATION_MS - elapsed);
 
+    if (now - game.lastSpawnTime >= TARGET_LIFETIME_MS) {
+      spawnNextTarget();
+    }
+
     updateHud(remaining);
 
     if (remaining <= 0) {
@@ -582,7 +589,7 @@
   function updateHud(remainingMs) {
     els.hudTime.textContent = `${(remainingMs / 1000).toFixed(1)}s`;
     els.hudKills.textContent = String(game.kills);
-    const acc = game.shots === 0 ? 100 : Math.round((game.kills / game.shots) * 100);
+    const acc = game.shots === 0 ? 100 : Math.round((game.hits / game.shots) * 100);
     els.hudAccuracy.textContent = `${acc}%`;
 
     const paceRank = getRankForKills(game.kills);
@@ -592,7 +599,7 @@
 
   function spawnNextTarget() {
     const rect = els.arena.getBoundingClientRect();
-    const targetSize = window.innerWidth <= 640 ? 62 : 68;
+    const targetSize = window.innerWidth <= 640 ? 46 : 48;
     const pad = Math.ceil(targetSize / 2) + 12;
 
     const minX = pad;
@@ -608,8 +615,8 @@
       attempts += 1;
     } while (
       game.lastTargetPos &&
-      attempts < 8 &&
-      Math.hypot(x - game.lastTargetPos.x, y - game.lastTargetPos.y) < targetSize * 1.4
+      attempts < 10 &&
+      Math.hypot(x - game.lastTargetPos.x, y - game.lastTargetPos.y) < targetSize * 2.2
     );
 
     game.lastTargetPos = { x, y };
@@ -638,10 +645,11 @@
   function spawnMissEffect(x, y) {
     const el = document.createElement('div');
     el.className = 'miss-fx';
+    el.textContent = '-1';
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
     els.arena.appendChild(el);
-    setTimeout(() => el.remove(), 360);
+    setTimeout(() => el.remove(), 430);
   }
 
   function handleTargetHit(e) {
@@ -651,6 +659,7 @@
 
     const now = performance.now();
     game.shots += 1;
+    game.hits += 1;
     game.kills += 1;
     game.reactionTimes.push(now - game.lastSpawnTime);
 
@@ -668,6 +677,7 @@
     if (e.target === els.enemyTarget || els.enemyTarget.contains(e.target)) return;
 
     game.shots += 1;
+    game.kills = Math.max(0, game.kills - 1);
     SoundFX.playMiss();
 
     const rect = els.arena.getBoundingClientRect();
@@ -686,7 +696,7 @@
     els.enemyTarget.classList.add('hidden');
     els.arenaStartOverlay.classList.remove('hidden');
 
-    const accuracy = game.shots === 0 ? 0 : Math.round((game.kills / game.shots) * 100);
+    const accuracy = game.shots === 0 ? 0 : Math.round((game.hits / game.shots) * 100);
     const avgReaction =
       game.reactionTimes.length === 0
         ? 0

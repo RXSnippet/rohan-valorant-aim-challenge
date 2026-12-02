@@ -613,8 +613,8 @@ body.in-match {
 /* Enemy Target */
 .enemy-target {
   position: absolute;
-  width: 68px;
-  height: 68px;
+  width: 48px;
+  height: 48px;
   padding: 0;
   border: none;
   background: transparent;
@@ -652,14 +652,14 @@ body.in-match {
 
 .miss-fx {
   position: absolute;
-  width: 22px;
-  height: 22px;
-  border: 2px solid rgba(255, 70, 85, 0.75);
-  border-radius: 50%;
   pointer-events: none;
   transform: translate(-50%, -50%);
-  z-index: 2;
-  animation: missPulse 0.35s ease-out forwards;
+  z-index: 4;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  color: var(--val-red);
+  text-shadow: 0 0 10px var(--val-red-glow);
+  animation: hitFloat 0.42s ease-out forwards;
 }
 
 @keyframes hitFloat {
@@ -898,8 +898,8 @@ body.in-match {
   }
 
   .enemy-target {
-    width: 62px;
-    height: 62px;
+    width: 46px;
+    height: 46px;
   }
 
   .lb-table th,
